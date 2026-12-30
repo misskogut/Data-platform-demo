@@ -1,0 +1,174 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Сверка табеля</title>
+<style>
+*{box-sizing:border-box}body{font:16px system-ui,sans-serif;background:#f0f3f6;color:#192b3a;margin:0}main{max-width:1140px;margin:auto;padding:28px 16px 40px}h1{font-size:clamp(29px,5vw,45px);letter-spacing:-.04em;line-height:1.08;margin:15px 0 7px}h2{font-size:21px;margin:0 0 9px}p{color:#506174;line-height:1.45;margin:8px 0 16px}.tag{display:inline-block;background:#ddecdf;color:#195d42;border-radius:20px;padding:5px 10px;font-weight:650;font-size:14px}section{background:white;border:1px solid #d9e4ed;border-radius:17px;padding:18px;margin-top:16px}.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}.input{border:1px solid #dce4ec;border-radius:11px;background:#f7f9fc;padding:12px;min-width:0}.input b{display:block;margin-bottom:6px}.input input{max-width:100%;font:14px system-ui;margin:5px 0}.input textarea{display:block;font:12px ui-monospace,monospace;width:100%;height:118px;resize:vertical;border:1px solid #d0dae2;border-radius:7px;background:white;color:#23394b;padding:8px;white-space:pre;overflow:auto}.small{font-size:14px;color:#5c6a7a}.buttons{display:flex;gap:9px;flex-wrap:wrap;margin:14px 0 4px}button{font:700 15px system-ui;color:#21445f;background:#dfe9f0;border:0;padding:11px 15px;border-radius:9px;cursor:pointer}button.primary{background:#173f61;color:white}button:disabled{opacity:.5;cursor:default}.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}.metric{background:#eff5fa;padding:12px;border:1px solid #dae5ec;border-radius:10px}.metric strong{font-size:28px;display:block;color:#143b58}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;font-size:14px;min-width:880px}td,th{padding:11px 8px;border-bottom:1px solid #e5ebf0;text-align:left;vertical-align:top}th{font-size:13px;color:#5c6c7c}td{font-variant-numeric:tabular-nums}.flag{display:inline-block;padding:5px 8px;border-radius:6px;font-weight:700;white-space:nowrap}.ok{background:#dff1e5;color:#235b39}.warn{background:#fff0d2;color:#875900}.err{background:#fae2dc;color:#973624}.errbox{display:none;color:#8f3428;padding:10px;background:#ffe5df;border-radius:8px}.nowrap{white-space:nowrap}.sample{font-size:13px;color:#5f6f7f}@media(max-width:740px){main{padding:20px 10px}section{padding:12px}.grid{grid-template-columns:1fr}.metrics{grid-template-columns:1fr 1fr 1fr}.metric{padding:8px;font-size:12px}.metric strong{font-size:24px}}
+.toolbar{display:grid;grid-template-columns:repeat(4,minmax(120px,1fr));gap:10px;margin:13px 0}.toolbar label{font-size:13px;color:#526379;display:block}.toolbar select,.toolbar input{display:block;width:100%;border:1px solid #cad8e3;border-radius:8px;background:#fff;padding:10px;font:inherit;margin-top:4px}.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}.kpi{min-height:90px;background:#edf4f9;text-align:left;border:1px solid #d8e5ef;border-radius:11px;padding:13px;color:#1c405c;font-size:13px}.kpi strong{display:block;font-size:28px;line-height:1.2}.kpi span{display:block;color:#516c80;font-weight:500;margin-top:3px}.kpi.active{outline:2px solid #1d638a;background:#e9f3fb}.kpi.warnk{background:#fff5e1}.bar{display:flex;height:12px;border-radius:7px;overflow:hidden;background:#e6eef3;margin:12px 0}.bar i{background:#39795a}.bar b{background:#d99b3b}.bar em{background:#7e98b5}.clickrow{background:none;color:#164f79;padding:0;text-decoration:underline;font-size:14px;text-align:left}.detail{border:1px solid #a8c1d3;border-radius:12px;padding:16px;margin:14px 0;background:#f5f9fc}.detail pre{background:white;border:1px solid #e0e9f0;border-radius:8px;padding:10px;white-space:pre-wrap;font:13px ui-monospace,monospace;word-break:break-word}.detail input{width:100%;font:inherit;padding:10px;border:1px solid #b9cedc;border-radius:8px}.historyline{padding:11px;border-bottom:1px solid #e1e8ef}.historyline button{font-size:13px;padding:6px 10px}.hidden{display:none}.countline{color:#456076;font-size:14px}@media(max-width:740px){.toolbar,.kpis{grid-template-columns:repeat(2,1fr)}.kpi{padding:10px;min-height:80px}.kpi strong{font-size:23px}}
+</style><main>
+<header><b>Сверка табеля</b> <span class="tag">Интерактивное демо</span></header>
+<h1>Явки, проходная и табель</h1><p>Три независимых источника. Один список расхождений для проверки. Программа не начисляет зарплату, не делает кадровых выводов и не угадывает недостающие проходы.</p>
+<section><h2>1. Исходные данные</h2><details id="sourcePanel" open><summary>Три источника данных — показать / свернуть</summary><p>Пример рабочего процесса: план смен, подготовленный реестр отметок рабочих чатов и экспорт системы контроля доступа. В демо используется условный формат CSV; в рабочей версии формат настраивается.</p>
+<div class="grid">
+<div class="input"><b>План смен</b><span class="sample">ID, дата, цех, начало, конец</span><input id="planFile" type="file" accept=".csv,text/csv"><textarea id="planTxt" aria-label="План смен"></textarea></div>
+<div class="input"><b>Отметки явки из чата</b><span class="sample">ID, дата, present / absent</span><input id="chatFile" type="file" accept=".csv,text/csv"><textarea id="chatTxt" aria-label="Отметки явки"></textarea></div>
+<div class="input"><b>Проходная (СКУД)</b><span class="sample">ID, дата, IN / OUT, время</span><input id="gateFile" type="file" accept=".csv,text/csv"><textarea id="gateTxt" aria-label="Выгрузка проходной"></textarea></div>
+</div><div id="error" class="errbox" role="alert"></div>
+<div class="buttons"><button id="reset">Вернуть тестовые данные</button><button id="correct">Добавить пропущенный выход в тесте</button><button id="run" class="primary">Проверить табель</button></div>
+<p class="small">Можно редактировать данные прямо в полях или загрузить CSV. Тестовый «выход» — новая запись источника, не выдуманная программой. Обработка в браузере.</p></details></section>
+<section id="reportPanel"><h2>2. Аналитика явки и отклонений</h2><p>Выберите период, цех или сотрудника. Нажмите на показатель, чтобы перейти к соответствующим строкам.</p>
+<div class="toolbar"><label>С начала<input id="from" type="date"></label><label>До даты<input id="to" type="date"></label><label>Подразделение<select id="dept"><option value="">Все цеха</option></select></label><label>Сотрудник<select id="person"><option value="">Все сотрудники</option></select></label></div>
+<div class="buttons"><button id="month">Весь период</button><button id="week">Последние 7 дней</button><button id="day">Последний день</button></div>
+<div id="kpis" class="kpis"></div><div class="bar" id="bar"></div><p id="summary" class="countline"></p>
+<div class="buttons"><button id="all">Все записи</button><button id="only">Только расхождения</button><button id="download" class="primary" disabled>Скачать выбранные строки CSV</button></div>
+<div id="detail" class="detail hidden"></div>
+<div class="scroll"><table><thead><tr><th>ID / дата / цех</th><th>Смена</th><th>Чат</th><th>Проходная</th><th>На территории</th><th>Результат</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p class="small">Время на территории считается только по однозначной паре вход/выход в рамках даты. В этой версии не считаются ночные смены, перерывы и оплачиваемые часы. Отметка «согласованы» означает совпадение источников, а не утверждение табеля.</p></section>
+<section><h2>3. История проверки</h2><p>В этой демонстрации журнал хранится в текущем сеансе. В локальном продукте потребуется авторизация сотрудника и постоянное хранение в капсуле; это не подключено к веб-демо.</p><div id="history"></div><button id="restoreCurrent" class="hidden">Вернуться к текущей версии</button></section><section><h2>4. Для внедрения</h2><p>Нужны обезличенные образцы трёх выгрузок, правила идентификации работников и смен, порядок учёта перерывов и разрешённых переработок, эталон согласованного часового табеля. Демо показывает расчёт на примерах, не подключается к рабочим чатам, СКУД или 1С. Для демонстрации используйте только тестовые или обезличенные данные. Для работы с реальными данными предусматривается локальное развёртывание.</p></section>
+</main><script>
+function parseCSV(text,delimiter){
+ const normalized=String(text).replace(/^\uFEFF/,'');
+ const sep=delimiter??(normalized.split(/\r?\n/)[0].includes(';')?';':',');
+ let rows=[],row=[],field='',quoted=false;
+ for(let i=0;i<normalized.length;i++){const c=normalized[i];
+  if(quoted){if(c==='"'){if(normalized[i+1]==='"'){field+='"';i++}else quoted=false}else field+=c;}
+  else if(c==='"'&&field==='')quoted=true;
+  else if(c===sep){row.push(field);field=''}
+  else if(c==='\n'||c==='\r'){if(c==='\r'&&normalized[i+1]==='\n')i++;row.push(field);if(row.some(x=>x.trim()!==''))rows.push(row);row=[];field=''}
+  else field+=c;
+ }
+ if(quoted)throw Error('Незакрытые кавычки CSV');
+ row.push(field);if(row.some(x=>x.trim()!==''))rows.push(row);
+ if(rows.length<2)throw Error('Нужна строка заголовков и данные');
+ const header=rows.shift().map(v=>v.trim());
+ if(new Set(header).size!==header.length||header.some(x=>!x))throw Error('Повторяющийся или пустой заголовок');
+ if(rows.some(r=>r.length!==header.length))throw Error('Число полей в строках не совпадает с заголовками');
+ return {header,rows:rows.map(r=>Object.fromEntries(header.map((h,i)=>[h,r[i]])))};
+}
+
+function minutes(v){
+ const m=/^(\d\d):(\d\d)$/.exec(String(v??''));
+ if(!m||+m[1]>23||+m[2]>59)throw Error('Некорректное время: '+v);
+ return +m[1]*60+ +m[2]
+}
+function audit(plan,chat,gate){
+ const key=r=>{const id=String(r.id??'').trim(),date=String(r.date??'').trim();if(!id||!/^\d{4}-\d{2}-\d{2}$/.test(date)||new Date(date+'T00:00:00Z').toISOString().slice(0,10)!==date)throw Error('Некорректный ID или дата');return id+'|'+date};
+ const index=rs=>{const m=new Map();for(const r of rs){const k=key(r);if(!m.has(k))m.set(k,[]);m.get(k).push(r)}return m};
+ const P=index(plan),C=index(chat),G=index(gate),rows=[];
+ for(const k of new Set([...P.keys(),...C.keys(),...G.keys()])){
+ const pp=P.get(k)||[],cc=C.get(k)||[],gg=G.get(k)||[],p=pp[0],c=cc[0];
+ const [id,date]=k.split('|'),notes=[];
+ if(pp.length!==1)notes.push(pp.length?'Дубль смены':'Нет смены в плане');
+ if(cc.length!==1)notes.push(cc.length?'Дубль отметки в чате':'Нет отметки в чате');
+ let entered=null,exited=null,onsite=null,late=null,early=null,extra=null;
+ const typed=gg.map(g=>({type:String(g.type??'').trim().toUpperCase(),time:minutes(g.time)})).sort((a,b)=>a.time-b.time);
+ if(!typed.length)notes.push('Нет проходов');
+ else if(typed.length!==2||typed[0].type!=='IN'||typed[1].type!=='OUT'||typed[1].time<=typed[0].time){notes.push('Неполные или неоднозначные проходы');}
+ else{entered=typed[0].time;exited=typed[1].time;onsite=exited-entered;}
+ if(c&&c.status!=='present'&&c.status!=='absent')notes.push('Неизвестная отметка чата');
+ if(cc.length===1&&c.status==='present'&&!typed.length)notes.push('Явка заявлена, прохода нет');
+ if(cc.length===1&&c.status==='absent'&&typed.length)notes.push('Заявлена неявка, есть проход');
+ if(cc.length===1&&c.status==='absent'&&!typed.length)notes.push('Неявку должен подтвердить руководитель');
+ let start=null,end=null;
+ if(pp.length===1){start=minutes(p.start);end=minutes(p.end);if(end<=start)notes.push('Ночная или ошибочная смена: ручная проверка');else if(onsite!==null){
+ late=Math.max(0,entered-start);early=Math.max(0,end-exited);extra=Math.max(0,start-entered)+Math.max(0,exited-end);
+ if(late)notes.push('Поздний вход '+late+' мин');if(early)notes.push('Ранний выход '+early+' мин');if(extra)notes.push('Время вне плана '+extra+' мин');
+ }}
+ const resolved=notes.length===0&&cc.length===1&&c.status==='present'&&onsite!==null&&pp.length===1;
+ rows.push({id,date,dept:p?.dept??'—',start,end,chat:cc.length===1?c.status:null,entered,exited,onsite,late,early,extra,needsReview:!resolved,notes:notes.length?notes:['Источники согласуются; время на территории не равно оплачиваемому времени']});
+ }return rows;
+}
+const plan=[
+ {id:'E-001',date:'2026-12-29',dept:'Цех А',start:'08:00',end:'17:00'},
+ {id:'E-002',date:'2026-12-29',dept:'Цех А',start:'08:00',end:'17:00'},
+ {id:'E-003',date:'2026-12-29',dept:'Цех Б',start:'08:00',end:'17:00'},
+ {id:'E-004',date:'2026-12-29',dept:'Цех Б',start:'08:00',end:'17:00'},
+ {id:'E-005',date:'2026-12-29',dept:'Цех А',start:'08:00',end:'17:00'},
+ {id:'E-006',date:'2026-12-29',dept:'Цех Б',start:'08:00',end:'17:00'}];
+const chat=plan.filter(x=>x.id!=='E-003').map(x=>({id:x.id,date:x.date,status:'present'}));
+const gate=[
+ {id:'E-001',date:'2026-12-29',type:'IN',time:'08:00'},{id:'E-001',date:'2026-12-29',type:'OUT',time:'17:00'},
+ {id:'E-003',date:'2026-12-29',type:'IN',time:'08:00'},{id:'E-003',date:'2026-12-29',type:'OUT',time:'17:00'},
+ {id:'E-004',date:'2026-12-29',type:'IN',time:'08:00'},
+ {id:'E-005',date:'2026-12-29',type:'IN',time:'08:12'},{id:'E-005',date:'2026-12-29',type:'OUT',time:'16:42'},
+ {id:'E-006',date:'2026-12-29',type:'IN',time:'08:00'},{id:'E-006',date:'2026-12-29',type:'OUT',time:'17:35'}];
+const correctedGate=[...gate,{id:'E-004',date:'2026-12-29',type:'OUT',time:'17:00'}];
+
+const selectors={all:r=>true,review:r=>r.needsReview,ok:r=>!r.needsReview,late:r=>(r.late??0)>0,early:r=>(r.early??0)>0,extra:r=>(r.extra??0)>0,missing:r=>r.onsite===null,nochat:r=>r.chat===null};
+function stats(rows,key,approved=new Map()){
+ const vals=rows.filter(selectors[key]);const nums=['late','early','extra'].includes(key)?vals.map(r=>r[key]):[];
+ return {count:vals.length,days:new Set(vals.map(r=>r.date)).size,minutes:nums.reduce((a,b)=>a+b,0),min:nums.length?Math.min(...nums):null,max:nums.length?Math.max(...nums):null,review:vals.filter(r=>r.needsReview&&!approved.has(r.id+'|'+r.date)).length};
+}
+function selectRows(rows,{from='',to='',person='',dept='',key='all'}={}){
+ return rows.filter(r=>(!from||r.date>=from)&&(!to||r.date<=to)&&(!person||r.id===person)&&(!dept||r.dept===dept)&&selectors[key](r));
+}
+function multiSample(plan,chat,gate){
+ const P=[],C=[],G=[];
+ for(const [i,date] of ['2026-12-01','2026-12-08','2026-12-15','2026-12-22','2026-12-29'].entries()){
+  for(const row of plan)P.push({...row,date});
+  if(i===4){for(const row of chat)C.push({...row,date});for(const row of gate)G.push({...row,date});continue}
+  for(const r of plan){
+   const id=r.id;
+   if(!(id==='E-003'&&i===1))C.push({id,date,status:'present'});
+   if(id==='E-002'&&i===0)continue;
+   let entry='08:00',exit='17:00';
+   if(id==='E-005'){entry=['08:05','08:20','08:07','08:15'][i];exit=i%2===0?'16:55':'17:00'}
+   if(id==='E-006'&&i===2)exit='17:10';
+   if(id==='E-001'&&i===1)entry='08:03';
+   G.push({id,date,type:'IN',time:entry});
+   if(!(id==='E-004'&&i===3))G.push({id,date,type:'OUT',time:exit});
+  }
+ }
+ return {plan:P,chat:C,gate:G};
+}
+
+const $=id=>document.getElementById(id),time=n=>n===null?'—':String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0'),duration=n=>n===null?'—':Math.floor(n/60)+' ч '+n%60+' мин';
+const specs={plan:['id','date','dept','start','end'],chat:['id','date','status'],gate:['id','date','type','time']};
+const raw=(arr,head)=>head.join(';')+'\n'+arr.map(r=>head.map(k=>r[k]).join(';')).join('\n');
+let report=[],filter='all',testMode=true,versions=[],logs=[],approved=new Map(),view=null,sourceData=null;
+const demo=multiSample(plan,chat,gate);
+const clone=o=>JSON.parse(JSON.stringify(o)),key=r=>r.id+'|'+r.date;
+function load(){testMode=true;$('correct').disabled=false;for(const [side,data] of Object.entries(demo)){$(side+'Txt').value=raw(data,specs[side]);$(side+'File').value=''}run('Загружен демонстрационный месяц')}
+function read(side){const t=parseCSV($(side+'Txt').value);for(const h of specs[side])if(!t.header.includes(h))throw Error('Не найден столбец '+h+' в '+side);return t.rows}
+const range=rows=>{const d=rows.map(r=>r.date).sort();return [d[0]||'',d.at(-1)||'']};
+function fillSelect(id,vals,blank){const el=$(id),prev=el.value;el.replaceChildren();for(const v of ['',...vals]){const o=document.createElement('option');o.value=v;o.textContent=v||blank;el.append(o)}if(vals.includes(prev))el.value=prev}
+function configure(){fillSelect('person',[...new Set(report.map(r=>r.id))].sort(),'Все сотрудники');fillSelect('dept',[...new Set(report.map(r=>r.dept))].sort(),'Все цеха');const [a,b]=range(report);$('from').value=a;$('to').value=b}
+function run(reason='Пересчитаны входные данные'){try{
+ const next={plan:read('plan'),chat:read('chat'),gate:read('gate')},r=audit(next.plan,next.chat,next.gate);if(!r.length)throw Error('Нет записей');
+ const prev=versions.at(-1);sourceData=next;report=r;view=null;approved=new Map();filter='all';
+ if(!prev||JSON.stringify(prev.sourceData)!==JSON.stringify(next)){
+ const changes=prev?r.filter(x=>JSON.stringify(x)!==JSON.stringify(prev.report.find(y=>key(x)===key(y)))).length+prev.report.filter(x=>!r.some(y=>key(x)===key(y))).length:r.length;
+ versions.push({report:clone(r),sourceData:clone(next),time:new Date().toLocaleString('ru-RU'),reason,changes,approved:[]});
+ logs.push({text:'Версия '+versions.length+' · '+reason+' · затронуто записей: '+changes,version:versions.length-1});
+ }else approved=new Map(prev.approved);
+ $('error').style.display='none';configure();render();renderHistory();$('download').disabled=false
+ }catch(e){$('error').textContent=e.message;$('error').style.display='block';report=[];render();$('download').disabled=true}}
+function base(){return selectRows(report,{from:$('from').value,to:$('to').value,person:$('person').value,dept:$('dept').value})}
+function visible(){return selectRows(base(),{key:filter}).filter(r=>filter!=='review'||!approved.has(key(r)))}
+const labels={all:'Записи о сменах',ok:'Согласуются',review:'Нужна сверка',late:'Поздний вход',early:'Ранний выход',extra:'Время вне плана',missing:'Неоднозначные проходы',nochat:'Нет отметки в чате'};
+function render(){
+ const b=base(),current=visible();$('kpis').replaceChildren();for(const k of Object.keys(labels)){const s=stats(b,k,approved),button=document.createElement('button');button.className='kpi '+(filter===k?'active ':'')+(['review','late','early','extra','missing','nochat'].includes(k)?'warnk':'');button.dataset.key=k;button.setAttribute('aria-pressed',filter===k);const head=document.createElement('strong');head.textContent=k==='review'?s.review:s.count;button.append(head,document.createTextNode(labels[k]));const line=document.createElement('span');line.textContent=s.min!==null?s.days+' дн. · '+s.minutes+' мин всего · '+s.min+'–'+s.max+' мин':k==='review'?s.count+' всего · '+(s.count-s.review)+' просмотрено':s.days+' дн.';button.append(line);button.onclick=()=>{filter=k;render();$('rows').scrollIntoView({block:'nearest'})};$('kpis').append(button)}
+ const total=b.length,ok=stats(b,'ok').count,checked=b.filter(r=>r.needsReview&&approved.has(key(r))).length,review=total-ok-checked;$('bar').replaceChildren();for(const [tag,n] of [['i',ok],['em',checked],['b',review]]){const x=document.createElement(tag);x.style.width=(total?n/total*100:0)+'%';$('bar').append(x)}
+ $('summary').textContent=(view!==null?'Историческая версия '+(view+1)+' · ':'Текущие данные · ')+current.length+' из '+total+' записей · '+ok+' согласуются, '+checked+' просмотрено, '+review+' требуют проверки';
+ $('rows').replaceChildren();$('detail').classList.add('hidden');for(const r of current){
+ const tr=document.createElement('tr');const first=document.createElement('td'),link=document.createElement('button');link.className='clickrow';link.textContent=r.id+' · '+r.date+' · '+r.dept;link.onclick=()=>detail(r);first.append(link);tr.append(first);
+ const vals=[time(r.start)+' – '+time(r.end),r.chat==='present'?'Явка':r.chat==='absent'?'Неявка':'Нет однозначной отметки',time(r.entered)+' – '+time(r.exited),r.end!==null&&r.start!==null&&r.end<=r.start?'Требует проверки':duration(r.onsite)];
+ for(const [i,v] of vals.entries()){const td=document.createElement('td');td.textContent=v;if(i===0||i===2||i===3)td.className='nowrap';tr.append(td)}
+ const td=document.createElement('td'),f=document.createElement('span');f.className='flag '+(r.needsReview?'warn':'ok');f.textContent=r.needsReview?(approved.has(key(r))?'Просмотрено':'Проверить'):'Согласовано';td.append(f,document.createElement('br'),document.createTextNode(r.notes.join(' · ')));tr.append(td);$('rows').append(tr)}
+}
+function detail(r){
+ const d=$('detail');d.classList.remove('hidden');d.replaceChildren();const h=document.createElement('h2');h.textContent='Источники: '+r.id+' · '+r.date;d.append(h);
+ for(const [side,label] of [['plan','План смены'],['chat','Отметки чата'],['gate','События проходной']]){const b=document.createElement('b');b.textContent=label;const pre=document.createElement('pre');const found=sourceData[side].filter(x=>String(x.id).trim()===r.id&&x.date===r.date);pre.textContent=found.length?found.map(x=>Object.entries(x).map(([k,v])=>k+': '+v).join(' | ')).join('\n'):'Запись отсутствует';d.append(b,pre)}
+ const p=document.createElement('p');p.textContent=r.notes.join(' · ');d.append(p);
+ if(approved.has(key(r))){const p=document.createElement('p');p.textContent='Пояснение проверки: '+approved.get(key(r));d.append(p)}
+ if(r.needsReview&&view===null){const input=document.createElement('input');input.placeholder='Причина / результат проверки';input.setAttribute('aria-label','Пояснение проверки');const b=document.createElement('button');b.textContent='Отметить как просмотрено';b.onclick=()=>{const note=input.value.trim();if(!note){input.focus();return}approved.set(key(r),note);versions.at(-1).approved=[...approved];logs.push({text:'Версия '+versions.length+' · '+r.id+' '+r.date+' · демонстрационный оператор: '+note,version:versions.length-1});render();renderHistory()};d.append(input,b)}
+ const x=document.createElement('button');x.textContent='Закрыть';x.onclick=()=>d.classList.add('hidden');d.append(x);d.scrollIntoView({block:'nearest'})
+}
+function renderHistory(){$('history').replaceChildren();for(const entry of logs.slice().reverse()){const line=document.createElement('div');line.className='historyline';line.textContent=entry.text+' ';const b=document.createElement('button');b.textContent='Открыть версию '+(entry.version+1);b.onclick=()=>openVersion(entry.version);line.append(b);$('history').append(line)}}
+function openVersion(i){let v=versions[i];view=i;report=clone(v.report);sourceData=clone(v.sourceData);approved=new Map(v.approved);filter='all';configure();render();$('restoreCurrent').classList.remove('hidden');$('reportPanel').scrollIntoView({block:'start'})}
+$('restoreCurrent').onclick=()=>{const v=versions.at(-1);view=null;report=clone(v.report);sourceData=clone(v.sourceData);approved=new Map(v.approved);filter='all';configure();render();$('restoreCurrent').classList.add('hidden')};
+for(const side of Object.keys(specs)){$(side+'File').onchange=async e=>{if(!e.target.files.length)return;testMode=false;$('correct').disabled=true;$(side+'Txt').value=await e.target.files[0].text()};$(side+'Txt').oninput=()=>{testMode=false;$('correct').disabled=true}}
+for(const k of ['from','to','person','dept'])$(k).onchange=()=>render();
+const dateRange=n=>{const [a,b]=range(report);if(!b)return;const d=new Date(b+'T00:00:00Z');d.setUTCDate(d.getUTCDate()-(n-1));$('from').value=n?d.toISOString().slice(0,10):a;$('to').value=b;render()};
+$('month').onclick=()=>dateRange(0);$('week').onclick=()=>dateRange(7);$('day').onclick=()=>dateRange(1);
+$('run').onclick=()=>run();$('reset').onclick=load;$('correct').onclick=()=>{if(testMode){$('gateTxt').value=raw([...demo.gate,{id:'E-004',date:'2026-12-29',type:'OUT',time:'17:00'}],specs.gate);$('correct').disabled=true;run('Добавлена пропущенная запись выхода из тестового источника')}};$('all').onclick=()=>{filter='all';render()};$('only').onclick=()=>{filter='review';render()};
+$('download').onclick=()=>{const q=v=>{let s=String(v??'');if(/^[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};const body=['ID;Дата;Цех;Начало;Конец;Чат;Вход;Выход;Минут на территории;Статус;Причины;Комментарий',...visible().map(r=>[r.id,r.date,r.dept,time(r.start),time(r.end),r.chat,time(r.entered),time(r.exited),r.onsite,r.needsReview?(approved.has(key(r))?'Просмотрено':'Проверить'):'Источники согласованы',r.notes.join(' · '),approved.get(key(r))??''].map(q).join(';'))].join('\r\n');const u=URL.createObjectURL(new Blob(['\uFEFF'+body],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=u;a.download='attendance-audit.csv';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};
+load();
+</script></html>
